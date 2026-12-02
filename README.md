@@ -1,10 +1,10 @@
 # Worker Management System (WMS)
 
-![Java](https://shields.io)
-![Spring Boot](https://shields.io)
-![Spring Security](https://shields.io)
-![MySQL](https://shields.io)
-![Thymeleaf](https://shields.io)
+![Java]
+![Spring Boot]
+![Spring Security]
+![MySQL]
+![Thymeleaf]
 
 A full-stack **Workforce & Payroll Management System** engineered with **Java, Spring Boot, Spring Security, Spring Data JPA (Hibernate), MySQL, and Thymeleaf**. Built to digitize job role definitions, worker onboarding, daily shift attendance tracking, and automated monthly wage calculations.
 
