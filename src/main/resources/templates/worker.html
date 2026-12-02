@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar('workers')}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper" class="d-flex flex-column min-vh-100 w-100">
+            <!-- Top Navigation -->
+            <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+            <!-- Main Content -->
+            <div class="container-fluid px-4 py-4 flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-0 fw-bold">Workers Directory</h2>
+                        <small class="text-muted">Register workers, assign designations, shifts, and work sites</small>
+                    </div>
+                    <a th:href="@{/designations}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-briefcase me-1"></i> Manage Designations
+                    </a>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Left Column: Add / Edit Worker Form -->
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                <span>
+                                    <i class="bi bi-person-plus me-2 text-primary"></i>
+                                    <span th:text="${workerDTO.id != null} ? 'Edit Worker' : 'Register New Worker'">
+                                        Register New Worker
+                                    </span>
+                                </span>
+                                <a th:if="${workerDTO.id != null}" th:href="@{/workers}"
+                                   class="btn btn-sm btn-outline-secondary">Cancel</a>
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/workers/save}" th:object="${workerDTO}" method="post">
+                                    <input type="hidden" th:field="*{id}" />
+
+                                    <!-- Worker Code -->
+                                    <div class="mb-3">
+                                        <label for="workerCode" class="form-label small fw-bold">Worker Code *</label>
+                                        <input type="text" id="workerCode" th:field="*{workerCode}"
+                                               class="form-control" th:errorclass="is-invalid"
+                                               placeholder="e.g., WRK-001" />
+                                        <div class="invalid-feedback" th:errors="*{workerCode}"></div>
+                                    </div>
+
+                                    <!-- Full Name -->
+                                    <div class="mb-3">
+                                        <label for="fullName" class="form-label small fw-bold">Full Name *</label>
+                                        <input type="text" id="fullName" th:field="*{fullName}"
+                                               class="form-control" th:errorclass="is-invalid"
+                                               placeholder="Enter worker full name" />
+                                        <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                                    </div>
+
+                                    <!-- Phone -->
+                                    <div class="mb-3">
+                                        <label for="phone" class="form-label small fw-bold">Mobile Number *</label>
+                                        <input type="text" id="phone" th:field="*{phone}"
+                                               class="form-control" th:errorclass="is-invalid"
+                                               placeholder="10-digit mobile number" />
+                                        <div class="invalid-feedback" th:errors="*{phone}"></div>
+                                    </div>
+
+                                    <!-- Designation Dropdown -->
+                                    <div class="mb-3">
+                                        <label for="designationId" class="form-label small fw-bold">Designation / Role *</label>
+                                        <select id="designationId" th:field="*{designationId}"
+                                                class="form-select" th:errorclass="is-invalid">
+                                            <option value="">-- Select Designation --</option>
+                                            <option th:each="d : ${designations}"
+                                                    th:if="${d.active}"
+                                                    th:value="${d.id}"
+                                                    th:text="${d.designationName} + ' (₹' + ${d.dailyWage} + '/day)'">
+                                            </option>
+                                        </select>
+                                        <div class="invalid-feedback" th:errors="*{designationId}"></div>
+                                    </div>
+
+                                    <!-- Shift -->
+                                    <div class="mb-3">
+                                        <label for="shift" class="form-label small fw-bold">Shift *</label>
+                                        <select id="shift" th:field="*{shift}"
+                                                class="form-select" th:errorclass="is-invalid">
+                                            <option value="">-- Select Shift --</option>
+                                            <option value="Day Shift">Day Shift</option>
+                                            <option value="Night Shift">Night Shift</option>
+                                            <option value="General Shift">General Shift</option>
+                                        </select>
+                                        <div class="invalid-feedback" th:errors="*{shift}"></div>
+                                    </div>
+
+                                    <!-- Site Location -->
+                                    <div class="mb-3">
+                                        <label for="siteLocation" class="form-label small fw-bold">Assigned Site / Dept</label>
+                                        <input type="text" id="siteLocation" th:field="*{siteLocation}"
+                                               class="form-control" placeholder="e.g., Unit 1, Plant A" />
+                                    </div>
+
+                                    <!-- Joining Date -->
+                                    <div class="mb-3">
+                                        <label for="joiningDate" class="form-label small fw-bold">Joining Date</label>
+                                        <input type="date" id="joiningDate" th:field="*{joiningDate}" class="form-control" />
+                                    </div>
+
+                                    <!-- Active Status -->
+                                    <div class="form-check form-switch mb-4">
+                                        <input class="form-check-input" type="checkbox" id="active" th:field="*{active}" />
+                                        <label class="form-check-label small fw-bold" for="active">Active Worker</label>
+                                    </div>
+
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary"
+                                                th:text="${workerDTO.id != null} ? 'Update Worker' : 'Save Worker'">
+                                            Save Worker
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Workers Table -->
+                    <div class="col-lg-8">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-people-fill me-2 text-success"></i>Registered Workers</span>
+                                <span class="badge bg-primary rounded-pill"
+                                      th:text="${#lists.size(workers)} + ' Total'">0 Total</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0 align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Code</th>
+                                                <th>Worker Details</th>
+                                                <th>Designation</th>
+                                                <th>Site &amp; Shift</th>
+                                                <th>Status</th>
+                                                <th class="text-end">Actions</th>
+                                            </tr>
+                                        </thead>
+										<tbody>
+										    <tr th:each="w : ${workers}">
+										        <!-- 1. CODE -->
+										        <td>
+										            <span class="badge bg-light text-dark border"
+										                  th:text="${w.workerCode}">WRK-001</span>
+										        </td>
+
+										        <!-- 2. WORKER DETAILS -->
+										        <td>
+										            <div class="fw-semibold" th:text="${w.fullName}">Worker Name</div>
+										            <small class="text-muted" th:text="${w.phone}">9876543210</small>
+										        </td>
+
+										        <!-- 3. DESIGNATION -->
+										        <td>
+										            <span class="badge bg-info-subtle text-dark"
+										                  th:text="${w.designation != null ? w.designation.designationName : 'Unassigned'}">
+										                Electrician
+										            </span>
+										        </td>
+
+										        <!-- 4. SITE & SHIFT -->
+										        <td>
+										            <div th:text="${w.siteLocation ?: 'Main Site'}">Main Site</div>
+										            <small class="text-muted" th:text="${w.shift}">Day Shift</small>
+										        </td>
+
+										        <!-- 5. STATUS -->
+										        <td>
+										            <span class="badge"
+										                  th:classappend="${w.active} ? 'bg-success' : 'bg-secondary'"
+										                  th:text="${w.active} ? 'Active' : 'Inactive'">
+										                Active
+										            </span>
+										        </td>
+
+										        <!-- 6. ACTIONS -->
+										        <td class="text-end text-nowrap">
+										            <a th:href="@{/workers/edit/{id}(id=${w.id})}"
+										               class="btn btn-outline-primary btn-sm me-1" title="Edit">
+										                <i class="bi bi-pencil-square"></i>
+										            </a>
+										            <form th:action="@{/workers/delete/{id}(id=${w.id})}"
+										                  method="post" class="d-inline"
+										                  onsubmit="return confirm('Delete this worker?');">
+										                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+										                    <i class="bi bi-trash"></i>
+										                </button>
+										            </form>
+										        </td>
+										    </tr>
+
+										    <tr th:if="${#lists.isEmpty(workers)}">
+										        <td colspan="6" class="text-center text-muted py-4">
+										            No workers registered yet. Use the form on the left to add your first worker.
+										        </td>
+										    </tr>
+										</tbody>

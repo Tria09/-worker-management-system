@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar('payroll')}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper" class="d-flex flex-column min-vh-100 w-100">
+            <!-- Top Navigation -->
+            <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+            <!-- Main Content -->
+            <div class="container-fluid px-4 py-4 flex-grow-1">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div>
+                        <h2 class="mb-0 fw-bold">Payroll &amp; Attendance Reports</h2>
+                        <small class="text-muted">Monthly wage calculation based on daily designation rates and attendance</small>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- Month Picker -->
+                        <form th:action="@{/payroll-reports}" method="get" class="d-flex align-items-center gap-2">
+                            <label for="month" class="small fw-bold text-muted mb-0">Month:</label>
+                            <input type="month" id="month" name="month" class="form-control form-control-sm"
+                                   th:value="${selectedMonth}" onchange="this.form.submit()" />
+                        </form>
+                        <!-- Print / Save PDF Button -->
+                        <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-printer me-1"></i> Print Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary KPI Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-start border-primary border-4 shadow-sm">
+                            <div class="card-body py-2">
+                                <small class="text-muted fw-bold text-uppercase">Billing Period</small>
+                                <h4 class="fw-bold mb-0" th:text="${selectedMonth}">2026-12</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-start border-info border-4 shadow-sm">
+                            <div class="card-body py-2">
+                                <small class="text-muted fw-bold text-uppercase">Total Full-Days Worked</small>
+                                <h4 class="fw-bold text-info mb-0" th:text="${totalPresentDays}">0</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-start border-success border-4 shadow-sm">
+                            <div class="card-body py-2">
+                                <small class="text-muted fw-bold text-uppercase">Total Monthly Payout</small>
+                                <h4 class="fw-bold text-success mb-0"
+                                    th:text="'₹ ' + ${#numbers.formatDecimal(grandTotal, 1, 2)}">₹ 0.00</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payroll Breakdown Table -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-cash-stack me-2 text-success"></i>Worker Wage Sheet</span>
+                        <span class="badge bg-secondary" th:text="${#lists.size(payrollList)} + ' Workers'">0 Workers</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Worker Name</th>
+                                        <th>Designation</th>
+                                        <th class="text-end">Daily Rate</th>
+                                        <th class="text-center">Present</th>
+                                        <th class="text-center">Half-Day</th>
+                                        <th class="text-center">Leave / Absent</th>
+                                        <th class="text-end">Net Payable (₹)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="p : ${payrollList}">
+                                        <td>
+                                            <span class="badge bg-light text-dark border"
+                                                  th:text="${p.workerCode}">WRK-001</span>
+                                        </td>
+                                        <td class="fw-semibold" th:text="${p.fullName}">Worker Name</td>
+                                        <td>
+                                            <span class="badge bg-info-subtle text-dark"
+                                                  th:text="${p.designationName}">Electrician</span>
+                                        </td>
+                                        <td class="text-end"
+                                            th:text="'₹ ' + ${#numbers.formatDecimal(p.dailyWage, 1, 2)}">₹ 650.00</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-success-subtle text-success" th:text="${p.presentDays}">0</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info-subtle text-info" th:text="${p.halfDays}">0</span>
+                                        </td>
+                                        <td class="text-center text-muted small"
+                                            th:text="${p.leaveDays} + 'L / ' + ${p.absentDays} + 'A'">0L / 0A</td>
+                                        <td class="text-end fw-bold text-success"
+                                            th:text="'₹ ' + ${#numbers.formatDecimal(p.totalPayable, 1, 2)}">₹ 0.00</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(payrollList)}">
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            No worker records found for this period.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot class="table-light fw-bold" th:if="${!#lists.isEmpty(payrollList)}">
+                                    <tr>
+                                        <td colspan="7" class="text-end">Grand Total Payable:</td>
+                                        <td class="text-end text-success fs-6"
+                                            th:text="'₹ ' + ${#numbers.formatDecimal(grandTotal, 1, 2)}">₹ 0.00</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </div>
+
+    <script src="https://jsdelivr.net"></script>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+
+</html>

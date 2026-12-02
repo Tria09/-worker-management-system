@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://thymeleaf.org">
+<head th:replace="~{fragments/layout :: head}"></head>
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar('dashboard')}"></div>
+        <!-- Page Content -->
+        <div id="page-content-wrapper" class="d-flex flex-column min-vh-100 w-100">
+            <!-- Top Navigation -->
+            <nav th:replace="~{fragments/layout :: navbar}"></nav>
+            <!-- Main Content -->
+            <div class="container-fluid px-4 py-4 flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mb-0 fw-bold">Dashboard</h2>
+                    <div class="d-flex gap-2">
+						<a th:href="@{/workers}" class="btn btn-primary btn-sm">
+						    <i class="bi bi-person-plus me-1"></i> Add Worker
+						</a>
+                        <a th:href="@{/operations}" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-calendar-check me-1"></i> Daily Operations
+                        </a>
+                    </div>
+                </div>
+                <!-- 1. Top KPI Summary Cards (Designation-Focused) -->
+                <div class="row g-4 mb-4">
+                    <!-- Card 1: Total Workers -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <div class="card bg-primary text-white h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-uppercase small fw-bold opacity-75">Total Workers</span>
+                                    <i class="bi bi-people-fill fs-4"></i>
+                                </div>
+                                <h2 class="fw-bold mb-1" th:text="${totalWorkers ?: 0}">0</h2>
+                                <small class="opacity-75"
+                                       th:text="(${activeWorkers ?: 0}) + ' Active / ' + (${inactiveWorkers ?: 0}) + ' Inactive'">
+                                    0 Active / 0 Inactive
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 2: Designations / Roles -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <div class="card bg-info text-dark h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-uppercase small fw-bold opacity-75">Designations / Roles</span>
+                                    <i class="bi bi-briefcase-fill fs-4"></i>
+                                </div>
+                                <h2 class="fw-bold mb-1" th:text="${totalDesignations ?: 0}">0</h2>
+                                <small class="opacity-75"
+                                       th:text="'Top Role: ' + (${topDesignation ?: 'N/A'})">
+                                    Top Role: N/A
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 3: Present Today -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <div class="card bg-success text-white h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-uppercase small fw-bold opacity-75">Present Today</span>
+                                    <i class="bi bi-check-circle-fill fs-4"></i>
+                                </div>
+                                <div class="d-flex align-items-baseline gap-2">
+                                    <h2 class="fw-bold mb-1" th:text="${presentToday ?: 0}">0</h2>
+                                    <span class="badge bg-light text-success"
+                                          th:text="(${attendancePct ?: 0}) + '%'">0%</span>
+                                </div>
+                                <small class="opacity-75"
+                                       th:text="(${absentToday ?: 0}) + ' Absent / On Leave'">
+                                    0 Absent / On Leave
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 4: Pending Actions -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <div class="card bg-warning text-dark h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-uppercase small fw-bold opacity-75">Pending Actions</span>
+                                    <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                                </div>
+                                <h2 class="fw-bold mb-1" th:text="${pendingRequests ?: 0}">0</h2>
+                                <small class="opacity-75">Unassigned &amp; Leave Approvals</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 2. Workforce Breakdown & Recent Activity -->
+                <div class="row g-4">
+                    <!-- Left Panel: Breakdown by Designation -->
+                    <div class="col-lg-5">
+                        <div class="card shadow-sm h-100">
+							<div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+							    <span><i class="bi bi-diagram-3 me-2 text-primary"></i>Workforce by Designation</span>
+							    <a th:href="@{/designations}" class="small text-decoration-none">Manage Roles</a>
+							</div>
+                            <div class="card-body p-0">
+                                <table class="table table-hover mb-0 align-middle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Designation</th>
+                                            <th class="text-center">Total</th>
+                                            <th class="text-center">Present</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="role : ${designationStats}">
+                                            <td class="fw-semibold" th:text="${role.name}">Supervisor</td>
+                                            <td class="text-center" th:text="${role.totalCount}">0</td>
+                                            <td class="text-center">
+                                                <span class="badge bg-success-subtle text-success"
+                                                      th:text="${role.presentCount}">0</span>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(designationStats)}">
+                                            <td colspan="3" class="text-center text-muted py-4">
+                                                No designation data available yet.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right Panel: Recent Workers & Assignments -->
+					                    <!-- Right Panel: Recent Workers & Assignments -->
+					                    <div class="col-lg-7">
+					                        <div class="card shadow-sm h-100">
+					                            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+					                                <span><i class="bi bi-person-badge me-2 text-success"></i>Recent Workers</span>
+					                                <a th:href="@{/workers}" class="small text-decoration-none">View All</a>
+					                            </div>
+					                            <div class="card-body p-0">
+					                                <table class="table table-hover mb-0 align-middle">
+					                                    <thead class="table-light">
+					                                        <tr>
+					                                            <th>Worker Name</th>
+					                                            <th>Designation</th>
+					                                            <th>Shift / Site</th>
+					                                            <th>Status</th>
+					                                        </tr>
+					                                    </thead>
+					                                    <tbody>
+					                                        <tr th:each="w : ${recentWorkers}">
+					                                            <td class="fw-semibold" th:text="${w.fullName}">Worker Name</td>
+					                                            <td th:text="${w.designation != null ? w.designation.designationName : 'Unassigned'}">Technician</td>
+					                                            <td th:text="${(w.siteLocation ?: 'Main Site') + ' (' + (w.shift ?: 'Day') + ')'}">Main Site</td>
+					                                            <td>
+					                                                <span class="badge"
+					                                                      th:classappend="${w.active} ? 'bg-success' : 'bg-secondary'"
+					                                                      th:text="${w.active} ? 'Active' : 'Inactive'">
+					                                                    Active
+					                                                </span>
+					                                            </td>
+					                                        </tr>
+					                                        <tr th:if="${#lists.isEmpty(recentWorkers)}">
+					                                            <td colspan="4" class="text-center text-muted py-4">
+					                                                No workers added yet.
+					                                            </td>
+					                                        </tr>
+					                                    </tbody>
+					                                </table>
+					                            </div>
+					                        </div>
+					                    </div>
+					                </div>
+					            </div>
+
+					            <footer th:replace="~{fragments/layout :: footer}"></footer>
+					        </div>
+					    </div>
+
+					    <!-- Required at the bottom for both Three-Bar Toggle & Admin User Dropdown -->
+					    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+					</body>
+
+					</html>

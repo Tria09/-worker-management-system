@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar('operations')}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper" class="d-flex flex-column min-vh-100 w-100">
+            <!-- Top Navigation -->
+            <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+            <!-- Main Content -->
+            <div class="container-fluid px-4 py-4 flex-grow-1">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+                    <div>
+                        <h2 class="mb-0 fw-bold">Daily Operations &amp; Attendance</h2>
+                        <small class="text-muted">Mark daily shift attendance and track worker check-ins</small>
+                    </div>
+
+                    <!-- Date Picker Filter -->
+                    <form th:action="@{/operations}" method="get" class="d-flex align-items-center gap-2">
+                        <label for="date" class="small fw-bold text-muted mb-0">Date:</label>
+                        <input type="date" id="date" name="date" class="form-control form-control-sm"
+                               th:value="${selectedDate}" onchange="this.form.submit()" />
+                    </form>
+                </div>
+
+                <!-- Summary Pills -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card border-start border-primary border-4 shadow-sm">
+                            <div class="card-body py-2">
+                                <small class="text-muted fw-bold text-uppercase">Active Workforce</small>
+                                <h4 class="fw-bold mb-0" th:text="${totalActive}">0</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-start border-success border-4 shadow-sm">
+                            <div class="card-body py-2">
+                                <small class="text-muted fw-bold text-uppercase">Present / Half-Day</small>
+                                <h4 class="fw-bold text-success mb-0" th:text="${presentCount}">0</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-start border-warning border-4 shadow-sm">
+                            <div class="card-body py-2">
+                                <small class="text-muted fw-bold text-uppercase">On Leave</small>
+                                <h4 class="fw-bold text-warning mb-0" th:text="${onLeaveCount}">0</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Sheet Table -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                        <span>
+                            <i class="bi bi-calendar-check me-2 text-primary"></i>
+                            Attendance Sheet — <span th:text="${selectedDate}">2026-12-02</span>
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Worker</th>
+                                        <th>Designation</th>
+                                        <th>Site &amp; Shift</th>
+                                        <th>Current Status</th>
+                                        <th>Check-In</th>
+                                        <th class="text-end">Mark Attendance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="w : ${workers}"
+                                        th:with="att=${attendanceMap[w.id]}">
+                                        <td>
+                                            <div class="fw-semibold" th:text="${w.fullName}">Worker Name</div>
+                                            <small class="text-muted" th:text="${w.workerCode}">WRK-001</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info-subtle text-dark"
+                                                  th:text="${w.designation != null ? w.designation.designationName : 'Unassigned'}">
+                                                Electrician
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div th:text="${w.siteLocation ?: 'Main Site'}">Main Site</div>
+                                            <small class="text-muted" th:text="${w.shift}">Day Shift</small>
+                                        </td>
+                                        <td>
+                                            <span th:if="${att == null}" class="badge bg-light text-muted border">Not Marked</span>
+                                            <span th:if="${att != null and att.status == 'PRESENT'}" class="badge bg-success">Present</span>
+                                            <span th:if="${att != null and att.status == 'HALF_DAY'}" class="badge bg-info text-dark">Half-Day</span>
+                                            <span th:if="${att != null and att.status == 'ON_LEAVE'}" class="badge bg-warning text-dark">On Leave</span>
+                                            <span th:if="${att != null and att.status == 'ABSENT'}" class="badge bg-danger">Absent</span>
+                                        </td>
+                                        <td class="text-muted small"
+                                            th:text="${att != null and att.checkInTime != null ? #temporals.format(att.checkInTime, 'hh:mm a') : '--'}">
+                                            --
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <form th:action="@{/operations/mark}" method="post" class="d-inline-flex gap-1">
+                                                <input type="hidden" name="workerId" th:value="${w.id}" />
+                                                <input type="hidden" name="date" th:value="${selectedDate}" />
+                                                <button type="submit" name="status" value="PRESENT"
+                                                        class="btn btn-sm btn-outline-success">Present</button>
+                                                <button type="submit" name="status" value="HALF_DAY"
+                                                        class="btn btn-sm btn-outline-info">Half-Day</button>
+                                                <button type="submit" name="status" value="ON_LEAVE"
+                                                        class="btn btn-sm btn-outline-warning">Leave</button>
+                                                <button type="submit" name="status" value="ABSENT"
+                                                        class="btn btn-sm btn-outline-danger">Absent</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(workers)}">
+                                        <td colspan="6" class="text-center text-muted py-4">
+                                            No active workers found. Register workers first under the Workers page.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer th:replace="~{fragments/layout :: footer}"></footer>
+        </div>
+    </div>
+
+    <script src="https://jsdelivr.net"></script>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head}"></head>
+
+<body>
+
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div th:replace="~{fragments/layout :: sidebar('workforce')}"></div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper" class="d-flex flex-column min-vh-100 w-100">
+            <!-- Top Navigation -->
+            <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+            <!-- Main Content -->
+            <div class="container-fluid px-4 py-4 flex-grow-1">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="mb-0 fw-bold">Designations &amp; Roles</h2>
+                        <small class="text-muted">Manage worker job titles, shift durations, and daily wage rates</small>
+                    </div>
+                    <a th:href="@{/dashboard}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Left Column: Add / Edit Designation Form -->
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                <span>
+                                    <i class="bi bi-briefcase me-2 text-primary"></i>
+                                    <span th:text="${designationDTO.id != null} ? 'Edit Designation' : 'Add New Designation'">
+                                        Add New Designation
+                                    </span>
+                                </span>
+                                <a th:if="${designationDTO.id != null}" th:href="@{/designations}"
+                                   class="btn btn-sm btn-outline-secondary">Cancel</a>
+                            </div>
+                            <div class="card-body">
+                                <form th:action="@{/designations/save}" th:object="${designationDTO}" method="post">
+                                    <!-- Hidden ID for Edit -->
+                                    <input type="hidden" th:field="*{id}" />
+
+                                    <!-- Designation Name -->
+                                    <div class="mb-3">
+                                        <label for="designationName" class="form-label small fw-bold">Designation Name *</label>
+                                        <input type="text" id="designationName" th:field="*{designationName}"
+                                               class="form-control" th:errorclass="is-invalid"
+                                               placeholder="e.g., Electrician, Supervisor" />
+                                        <div class="invalid-feedback" th:errors="*{designationName}"></div>
+                                    </div>
+
+                                    <!-- Designation Code -->
+                                    <div class="mb-3">
+                                        <label for="designationCode" class="form-label small fw-bold">Designation Code *</label>
+                                        <input type="text" id="designationCode" th:field="*{designationCode}"
+                                               class="form-control" th:errorclass="is-invalid"
+                                               placeholder="e.g., DES-ELC-01" />
+                                        <div class="invalid-feedback" th:errors="*{designationCode}"></div>
+                                    </div>
+
+                                    <!-- Shift Duration -->
+                                    <div class="mb-3">
+                                        <label for="shiftDuration" class="form-label small fw-bold">Shift Duration *</label>
+                                        <select id="shiftDuration" th:field="*{shiftDuration}"
+                                                class="form-select" th:errorclass="is-invalid">
+                                            <option value="">-- Select Shift Duration --</option>
+                                            <option value="8 Hours (Day Shift)">8 Hours (Day Shift)</option>
+                                            <option value="8 Hours (Night Shift)">8 Hours (Night Shift)</option>
+                                            <option value="12 Hours (Full Shift)">12 Hours (Full Shift)</option>
+                                            <option value="Flexible / Part-Time">Flexible / Part-Time</option>
+                                        </select>
+                                        <div class="invalid-feedback" th:errors="*{shiftDuration}"></div>
+                                    </div>
+
+                                    <!-- Daily Wage -->
+                                    <div class="mb-3">
+                                        <label for="dailyWage" class="form-label small fw-bold">Daily Wage (₹) *</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input type="number" step="0.01" id="dailyWage" th:field="*{dailyWage}"
+                                                   class="form-control" th:errorclass="is-invalid"
+                                                   placeholder="e.g., 650.00" />
+                                            <div class="invalid-feedback" th:errors="*{dailyWage}"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Description -->
+                                    <div class="mb-3">
+                                        <label for="description" class="form-label small fw-bold">Description</label>
+                                        <textarea id="description" th:field="*{description}" rows="3"
+                                                  class="form-control" th:errorclass="is-invalid"
+                                                  placeholder="Role responsibilities and skill requirements..."></textarea>
+                                        <div class="invalid-feedback" th:errors="*{description}"></div>
+                                    </div>
+
+                                    <!-- Active Status -->
+                                    <div class="form-check form-switch mb-4">
+                                        <input class="form-check-input" type="checkbox" id="active" th:field="*{active}" />
+                                        <label class="form-check-label small fw-bold" for="active">Active Designation</label>
+                                    </div>
+
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary"
+                                                th:text="${designationDTO.id != null} ? 'Update Designation' : 'Save Designation'">
+                                            Save Designation
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Designations Table -->
+                    <div class="col-lg-8">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                <span><i class="bi bi-list-ul me-2 text-success"></i>All Designations</span>
+                                <span class="badge bg-primary rounded-pill"
+                                      th:text="${#lists.size(designations)} + ' Total'">0 Total</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0 align-middle">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Code</th>
+                                                <th>Designation</th>
+                                                <th>Shift Duration</th>
+                                                <th>Daily Wage</th>
+                                                <th>Status</th>
+                                                <th class="text-end">Actions</th>
+                                            </tr>
+                                        </thead>
+										<tbody>
+										    <tr th:each="d : ${designations}">
+										        <!-- Column 1: CODE -->
+										        <td>
+										            <span class="badge bg-light text-dark border"
+										                  th:text="${d.designationCode}">DES-01</span>
+										        </td>
+
+										        <!-- Column 2: DESIGNATION -->
+										        <td>
+										            <div class="fw-semibold" th:text="${d.designationName}">Electrician</div>
+										            <small class="text-muted" th:text="${d.description}"></small>
+										        </td>
+
+										        <!-- Column 3: SHIFT DURATION -->
+										        <td th:text="${d.shiftDuration}">8 Hours</td>
+
+										        <!-- Column 4: DAILY WAGE -->
+										        <td class="fw-semibold text-success"
+										            th:text="${d.dailyWage != null ? '₹ ' + #numbers.formatDecimal(d.dailyWage, 1, 2) : '₹ 0.00'}">
+										            ₹ 650.00
+										        </td>
+
+										        <!-- Column 5: STATUS -->
+										        <td>
+										            <span class="badge"
+										                  th:classappend="${d.active} ? 'bg-success' : 'bg-secondary'"
+										                  th:text="${d.active} ? 'Active' : 'Inactive'">
+										                Active
+										            </span>
+										        </td>
+
+										        <!-- Column 6: ACTIONS -->
+										        <td class="text-end text-nowrap">
+										            <a th:href="@{/designations/edit/{id}(id=${d.id})}"
+										               class="btn btn-outline-primary btn-sm me-1" title="Edit">
+										                <i class="bi bi-pencil-square"></i>
+										            </a>
+										            <form th:action="@{/designations/delete/{id}(id=${d.id})}"
+										                  method="post" class="d-inline"
+										                  onsubmit="return confirm('Delete this designation?');">
+										                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+										                    <i class="bi bi-trash"></i>
+										                </button>
+										            </form>
+										        </td>
+										    </tr>
+
+										    <tr th:if="${#lists.isEmpty(designations)}">
+										        <td colspan="6" class="text-center text-muted py-4">
+										            No designations found. Use the form on the left to add your first job role.
+										        </td>
+										    </tr>
+										</tbody>

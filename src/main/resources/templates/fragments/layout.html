@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head" >
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+	<link rel="icon" href="data:,">
+</head>
+
+<body>
+
+	<div th:fragment="sidebar(activePage)" class="bg-dark text-white" id="sidebar-wrapper">
+		<div class="sidebar-heading border-bottom border-secondary">
+		    <i class="bi bi-person-workspace me-2 text-primary"></i> WMS Admin
+		</div>
+	    <div class="list-group list-group-flush">
+			<a th:href="@{/dashboard}" class="sidebar-link"
+			    th:classappend="${activePage == 'dashboard'} ? 'active'">
+			    <i class="bi bi-speedometer2"></i> Dashboard
+			 </a>
+			 <a th:href="@{/workers}" class="sidebar-link"
+			      th:classappend="${activePage == 'workers'} ? 'active'">
+			      <i class="bi bi-person-badge"></i> Workers
+			 </a>
+			 <a th:href="@{/designations}" class="sidebar-link"
+			      th:classappend="${activePage == 'workforce'} ? 'active'">
+			      <i class="bi bi-briefcase"></i> Designations &amp; Roles
+			 </a>
+	        <a th:href="@{/operations}" class="sidebar-link"
+	           th:classappend="${activePage == 'operations'} ? 'active'">
+	            <i class="bi bi-calendar-check"></i> Daily Operations
+	        </a>
+	        <a th:href="@{/payroll-reports}" class="sidebar-link"
+	           th:classappend="${activePage == 'payroll'} ? 'active'">
+	            <i class="bi bi-cash-stack"></i> Payroll &amp; Reports
+	        </a>
+	        <form th:action="@{/logout}" method="post" class="mt-auto border-top border-secondary m-0">
+	            <button type="submit" class="btn btn-link sidebar-link text-start w-100 text-decoration-none">
+	                <i class="bi bi-box-arrow-right"></i> Logout
+	            </button>
+	        </form>
+	    </div>
+	</div>
+
+
+	<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+	    <div class="container-fluid">
+	        <button class="btn btn-outline-secondary" id="sidebarToggle" title="Toggle Sidebar">
+	            <i class="bi bi-list"></i>
+	        </button>
+
+	        <div class="ms-auto d-flex align-items-center gap-3">
+	            <a th:href="@{/profile}" class="btn btn-light border d-flex align-items-center gap-2 fw-semibold">
+	                <i class="bi bi-person-circle text-primary fs-5"></i>
+	                <span th:text="${#authentication != null ? #authentication.name : 'Admin User'}">Admin User</span>
+	            </a>
+	        </div>
+	    </div>
+	</nav>
+
+
+
+    <footer th:fragment="footer" class="py-4 bg-light mt-auto border-top">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between small">
+                <div class="text-muted">Copyright &copy; Worker Management System 2026</div>
+                <div>
+                    <a href="#">Privacy Policy</a>
+                    &middot;
+                    <a href="#">Terms &amp; Conditions</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+	<th:block th:fragment="scripts">
+	    <script src="https://jsdelivr.net"></script>
+	    <script>
+	        window.addEventListener('DOMContentLoaded', event => {
+	            const sidebarToggle = document.body.querySelector('#sidebarToggle');
+	            if (sidebarToggle) {
+	                sidebarToggle.addEventListener('click', event => {
+	                    event.preventDefault();
+	                    document.body.classList.toggle('sb-sidenav-toggled');
+	                });
+	            }
+	        });
+	    </script>
+	</th:block>
+
+</body>
+</html>
